@@ -1,0 +1,53 @@
+@model (List<(string Title, string Html)> Sections, List<(string Version, string Date)> Shipped)
+@{
+    ViewData["Title"] = "ETVaultGuard Roadmap";
+    ViewData["VGPage"] = "roadmap";
+    string Color(string t) => t.StartsWith("Next") ? "#00bfff" : t.StartsWith("Then") ? "#ffaa00" : t.StartsWith("Under") ? "#9b8cff" : t.StartsWith("Not") ? "#ff6b6b" : "#00bfff";
+}
+
+<div class="hero" style="min-height: auto; padding: 3rem 1rem;">
+    <div class="hero-content" style="max-width: 1400px; width: 100%;">
+        <nav aria-label="breadcrumb" class="mb-3 w-100">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/" style="color: #00bfff; text-decoration: none;">Portfolio</a></li>
+                <li class="breadcrumb-item"><a href="/docs/ETVaultGuard" style="color: #00bfff; text-decoration: none;">ETVaultGuard</a></li>
+                <li class="breadcrumb-item active" style="color: #777;" aria-current="page">Roadmap</li>
+            </ol>
+        </nav>
+
+        <partial name="_VaultGuardNav" />
+
+        <h1 class="hero-title" style="color: #00bfff;">Roadmap</h1>
+        <p style="color: #bbb;">Plans, not promises. Order and scope can change. Always current with the repository's ROADMAP.md.</p>
+
+        @if (Model.Shipped.Count > 0)
+        {
+            <div class="vg-rm-card" style="border-color: #3ddc84;">
+                <h2 style="color: #3ddc84;">Shipped</h2>
+                <ul>
+                    @foreach (var s in Model.Shipped)
+                    {
+                        <li><strong>@s.Version</strong> <span style="color:#888;">@s.Date</span></li>
+                    }
+                </ul>
+                <p><a href="/docs/ETVaultGuard/changelog" style="color:#00bfff;">Full changelog</a></p>
+            </div>
+        }
+
+        @foreach (var sec in Model.Sections)
+        {
+            <div class="vg-rm-card" style="border-color: @Color(sec.Title);">
+                <h2 style="color: @Color(sec.Title);">@sec.Title</h2>
+                <div class="vg-rm-body">@Html.Raw(sec.Html)</div>
+            </div>
+        }
+    </div>
+</div>
+
+<style>
+    .vg-rm-card { text-align: left; width: 100%; background: rgba(0,0,0,.25); border: 1px solid; border-left-width: 4px; border-radius: 8px; padding: 1.2rem 1.5rem; margin-bottom: 1.5rem; color: #ddd; }
+    .vg-rm-card h2 { font-size: 1.4rem; margin-bottom: .8rem; }
+    .vg-rm-body li { margin-bottom: .5rem; }
+    .vg-rm-body a { color: #00bfff; }
+    .vg-rm-body code { color: #ffaa00; }
+</style>

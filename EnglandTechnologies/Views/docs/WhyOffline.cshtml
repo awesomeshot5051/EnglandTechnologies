@@ -24,12 +24,13 @@
 
             <hr style="border-color: rgba(0, 191, 255, 0.3); margin: 2rem 0;" />
 
-            <h2 style="color: #00bfff;">Current Software Lifecycle Pause</h2>
+            <h2 style="color: #00bfff;">ETVaultGuard</h2>
             <p>
-                The proprietary cross-platform encryption software suite (**ETVaultGuard**) is currently undergoing a major structural internal logic rewrite to implement hardware-level cryptography utilizing the **Trusted Platform Module (TPM)** (Read more about that <a href="ETVaultGuard">here</a>).
+                The old database backend belonged to the previous version of <strong>ETVaultGuard</strong>, which no longer exists. The
+                free, source-available version now signs in against its own API server (<a href="/docs/ETVaultGuard">read more here</a>).
             </p>
             <blockquote>
-                <strong>Note:</strong> Because the cryptographic database backend is not processing live production traffic during this refactoring phase, the host stays powered down during normal operational windows. The monitoring daemon scripts responsible for pushing JSON telemetry to this portfolio portal are temporarily suspended on this node to avoid logging false-positive connection alerts.
+                <strong>Note:</strong> Because this host is not processing live production traffic, it stays powered down during normal operational windows. The monitoring daemon scripts responsible for pushing JSON telemetry to this portfolio portal are temporarily suspended on this node to avoid logging false-positive connection alerts.
             </blockquote>
         </div>
     </div>

@@ -1,0 +1,23 @@
+@{
+    var current = (ViewData["VGPage"] as string) ?? "";
+    (string Key, string Label, string Url)[] items =
+    {
+        ("home", "Overview", "/docs/ETVaultGuard"),
+        ("readme", "README", "/docs/ETVaultGuard/readme"),
+        ("changelog", "Changelog", "/docs/ETVaultGuard/changelog"),
+        ("roadmap", "Roadmap", "/docs/ETVaultGuard/roadmap"),
+        ("license", "License", "/docs/ETVaultGuard/license"),
+        ("security", "Security", "/docs/ETVaultGuard/security"),
+        ("download", "Download", "/docs/ETVaultGuard/Download"),
+    };
+}
+<div class="d-flex gap-2 flex-wrap mb-4">
+    @foreach (var i in items)
+    {
+        <a href="@i.Url" class="btn vg-tab @(i.Key == current ? "active" : "")">@i.Label</a>
+    }
+</div>
+<style>
+    .vg-tab { background: rgba(0,191,255,.1); border: 1px solid #00bfff; color: var(--et-btn-text,#fff) !important; font-family: 'Cascadia Code', monospace; padding: 6px 14px; }
+    .vg-tab.active { background: #00bfff; color: #000 !important; }
+</style>

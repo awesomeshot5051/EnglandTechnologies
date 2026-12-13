@@ -1,0 +1,38 @@
+@model object
+@{
+    var title = (ViewData["DocTitle"] as string) ?? "Document";
+    ViewData["Title"] = "ETVaultGuard " + title;
+    ViewData["VGPage"] = title switch { "README" => "readme", "Changelog" => "changelog", "Roadmap" => "roadmap", "License" => "license", _ => "security" };
+}
+
+<div class="hero" style="min-height: auto; padding: 3rem 1rem;">
+    <div class="hero-content" style="max-width: 1400px; width: 100%;">
+        <nav aria-label="breadcrumb" class="mb-3 w-100">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/" style="color: #00bfff; text-decoration: none;">Portfolio</a></li>
+                <li class="breadcrumb-item"><a href="/docs/ETVaultGuard" style="color: #00bfff; text-decoration: none;">ETVaultGuard</a></li>
+                <li class="breadcrumb-item active" style="color: #777;" aria-current="page">@title</li>
+            </ol>
+        </nav>
+
+        <partial name="_VaultGuardNav" />
+
+        <div class="verse-box text-start vg-md" style="max-width: 100%; color: #ddd;">
+            @Html.Raw(Model)
+        </div>
+    </div>
+</div>
+
+<style>
+    .vg-md h1 { color: #00bfff; font-size: 2rem; }
+    .vg-md h2 { color: #00bfff; margin-top: 2rem; padding-top: 1rem; border-top: 1px solid rgba(0,191,255,.3); }
+    .vg-md h3 { color: #ffaa00; margin-top: 1.5rem; }
+    .vg-md a { color: #00bfff; }
+    .vg-md code { color: #ffaa00; }
+    .vg-md pre { background: rgba(0,0,0,.4); padding: 1rem; border-radius: 6px; overflow-x: auto; }
+    .vg-md pre code { color: #ddd; }
+    .vg-md table { width: 100%; border-collapse: collapse; margin: 1rem 0; }
+    .vg-md th, .vg-md td { border: 1px solid rgba(0,191,255,.3); padding: 6px 10px; }
+    .vg-md th { color: #00bfff; }
+    .vg-md blockquote { border-left: 3px solid #00bfff; padding-left: 1rem; color: #bbb; }
+</style>

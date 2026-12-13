@@ -86,7 +86,15 @@
                     </h4>
                     <div id="svc-@s.Slug" class="accordion-collapse collapse">
                         <div class="accordion-body">
-                            <p class="mb-2">@s.Summary</p>
+                            <p class="mb-3">@s.Summary</p>
+                            <p class="mb-1"><strong>Why?:</strong></p>
+                            <ul>
+                                @foreach (var r in s.Reasons)
+                                {
+                                    <li>@r</li>
+                                }
+                            </ul>
+                            <p class="mb-1"><strong>What the service includes:</strong></p>
                             <ul>
                                 @foreach (var b in s.Bullets)
                                 {

@@ -1,5 +1,6 @@
 using System.Text.Json;
 using EnglandTechnologies.Services;
+using Microsoft.AspNetCore.HttpOverrides;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -12,6 +13,12 @@ var mainHosts = new[]
     "localhost"
 };
 
+// Host the browser uses to reach the metrics API and live-metrics hub
+var apiHosts = new[]
+{
+    "portfolioapi.englandtechnologies.net"
+};
+
 // Hosts that belong to the tech support site
 var supportHosts = new[]
 {
@@ -21,6 +28,8 @@ var supportHosts = new[]
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
+builder.Services.AddHttpClient();
+builder.Services.AddSingleton<EnglandTechnologies.Models.VaultGuardGithub>();
 builder.Services.AddSingleton<MetricsStore>();
 builder.Services.AddSignalR()
     .AddJsonProtocol(options => options.PayloadSerializerOptions.PropertyNamingPolicy = JsonNamingPolicy.CamelCase);
@@ -38,7 +47,21 @@ builder.Services.AddCors(options =>
     });
 });
 
+// Cloudflare Tunnel: take the real visitor IP from CF-Connecting-IP (set by Cloudflare, not spoofable
+// by visitors) and the original scheme from X-Forwarded-Proto. By default only loopback proxies are
+// trusted, so the headers are honored only when cloudflared connects from this machine. Do not clear
+// KnownProxies or KnownNetworks. If this app runs in Docker, add the Docker gateway to KnownNetworks.
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedForHeaderName = "CF-Connecting-IP";
+    options.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+    options.ForwardLimit = 1;
+});
+
 var app = builder.Build();
+
+// Must run before host filtering, HTTPS redirection, rate limiting, logging and auth.
+app.UseForwardedHeaders();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
@@ -75,12 +98,15 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 app.MapHub<EnglandTechnologies.Hubs.MetricsHub>("/metricsHub")
-    .RequireHost(mainHosts);
+    .RequireHost(mainHosts.Concat(apiHosts).ToArray());
 
 app.MapControllerRoute(
         name: "default",
         pattern: "{controller=Home}/{action=Index}/{id?}")
     .RequireHost(mainHosts)
     .WithStaticAssets();
+
+// TEMPORARY: remove after verifying. Returns the client IP the app sees.
+app.MapGet("/whoami", (HttpContext ctx) => ctx.Connection.RemoteIpAddress?.ToString() ?? "unknown");
 
 app.Run();

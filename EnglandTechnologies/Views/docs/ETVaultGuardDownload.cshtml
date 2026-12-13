@@ -1,0 +1,133 @@
+@inject EnglandTechnologies.Models.VaultGuardGithub VG
+@{
+    ViewData["Title"] = "Download ETVaultGuard";
+    ViewData["VGPage"] = "download";
+}
+
+<div class="hero" style="min-height: auto; padding: 3rem 1rem;">
+    <div class="hero-content" style="max-width: 1400px; width: 100%;">
+        <nav aria-label="breadcrumb" class="mb-3 w-100">
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a href="/" style="color: #00bfff; text-decoration: none;">Portfolio</a></li>
+                <li class="breadcrumb-item"><a href="/docs/ETVaultGuard" style="color: #00bfff; text-decoration: none;">ETVaultGuard</a></li>
+                <li class="breadcrumb-item active" style="color: #777;" aria-current="page">Download</li>
+            </ol>
+        </nav>
+
+        <partial name="_VaultGuardNav" />
+
+        <h1 class="hero-title" style="color: #00bfff;">Download ETVaultGuard</h1>
+
+        <div class="verse-box text-start" style="max-width: 100%; color: #ddd;">
+            <blockquote>
+                <strong>Version @(await VG.LatestVersionAsync()).</strong> Free to download. The vault and the password manager are <strong>not available yet</strong>,
+                so this version cannot encrypt your files. Older versions will not work with the new server.
+                <a href="/docs/ETVaultGuard" style="color: #00bfff;">See what works today</a>.
+            </blockquote>
+
+            <p>Select your operating system to get started.</p>
+
+            <div class="mb-4 d-flex gap-2 flex-wrap">
+                <button type="button" id="btn-tab-windows" class="btn et-os-btn active" onclick="selectOS('windows')">Windows</button>
+                <button type="button" id="btn-tab-linux" class="btn et-os-btn" onclick="selectOS('linux')">Linux</button>
+                <button type="button" class="btn et-os-btn" style="opacity: 0.5; cursor: not-allowed;" disabled>Mac (Soon)</button>
+            </div>
+
+            <div id="panel-windows" class="mb-3">
+                <h3>Windows 10/11</h3>
+                <p>Standard installer (.exe)</p>
+                <button class="btn et-dl-btn" onclick="startDownload('exe', this)">Download for Windows</button>
+            </div>
+
+            <div id="panel-linux" class="mb-3" style="display: none;">
+                <h3>Linux</h3>
+                <p>Choose your distribution format:</p>
+                <div class="d-flex gap-4 flex-wrap">
+                    <div>
+                        <button class="btn et-dl-btn" onclick="startDownload('deb', this)">Download .deb</button>
+                        <div style="font-size: 0.8rem; margin-top: 10px; color: #aaa;">Debian, Ubuntu, Mint</div>
+                    </div>
+                    <div>
+                        <button class="btn et-dl-btn" onclick="startDownload('rpm', this)">Download .rpm</button>
+                        <div style="font-size: 0.8rem; margin-top: 10px; color: #aaa;">RedHat, Fedora, CentOS</div>
+                    </div>
+                </div>
+            </div>
+
+            <p id="download-status" style="margin-top: 1.5rem; font-weight: bold; min-height: 1.5em; color: #00bfff;" role="status"></p>
+
+            <p style="margin-top: 1rem; color: #aaa;">
+                Source code and release notes are on
+                <a href="https://github.com/awesomeshot5051/ETVaultGuard" target="_blank" rel="noopener noreferrer" style="color: #00bfff;">GitHub</a>.
+                The Linux packages need Java 25 or newer installed.
+            </p>
+        </div>
+    </div>
+</div>
+
+<style>
+    .et-os-btn, .et-dl-btn {
+        background: rgba(0, 191, 255, 0.1);
+        border: 1px solid #00bfff;
+        color: var(--et-btn-text, #fff) !important;
+        font-family: 'Cascadia Code', monospace;
+        padding: 10px 20px;
+    }
+    .et-os-btn.active { background: #00bfff; color: #000 !important; }
+</style>
+
+<script>
+    function selectOS(osName) {
+        const isWin = osName === 'windows';
+        document.getElementById('btn-tab-windows').classList.toggle('active', isWin);
+        document.getElementById('btn-tab-linux').classList.toggle('active', !isWin);
+        document.getElementById('panel-windows').style.display = isWin ? 'block' : 'none';
+        document.getElementById('panel-linux').style.display = isWin ? 'none' : 'block';
+    }
+
+    async function startDownload(fileType, btnElement) {
+        const statusEl = document.getElementById("download-status");
+        const originalText = btnElement.innerText;
+
+        btnElement.disabled = true;
+        btnElement.innerText = "Processing...";
+        statusEl.innerText = `Generating secure ${fileType} download link...`;
+        statusEl.style.color = "#00bfff";
+
+        try {
+            const workerUrl = new URL("https://etvaultguarddownload.englandtechnologies.workers.dev");
+            workerUrl.searchParams.append("type", fileType);
+
+            const response = await fetch(workerUrl);
+            if (!response.ok) {
+                throw new Error("Server error: " + response.status);
+            }
+            const token = await response.text();
+
+            statusEl.innerText = "Download starting...";
+
+            const downloadUrl = new URL("https://etvaultguarddownload.englandtechnologies.workers.dev");
+            downloadUrl.searchParams.append("token", token);
+            downloadUrl.searchParams.append("file", fileType);
+            window.location.href = downloadUrl.toString();
+
+            setTimeout(() => {
+                btnElement.disabled = false;
+                btnElement.innerText = originalText;
+                statusEl.innerText = "";
+            }, 4000);
+        } catch (err) {
+            console.error(err);
+            statusEl.innerText = `Error: ${err.message}`;
+            statusEl.style.color = "#ef4444";
+            btnElement.disabled = false;
+            btnElement.innerText = originalText;
+        }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+        if (navigator.userAgent.toLowerCase().includes("linux")) {
+            selectOS('linux');
+        }
+    });
+</script>
